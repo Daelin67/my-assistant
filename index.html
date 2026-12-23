@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>My assistant</title>
+<script>
+// FILE 3: THE DASHBOARD
+// Change these two lines, and nothing else. Both are safe to show in public.
+const PROJECT_URL = "PASTE-YOUR-PROJECT-URL-HERE";
+const PUBLISHABLE_KEY = "PASTE-YOUR-PUBLISHABLE-KEY-HERE";
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%234d9dff'/%3E%3Ccircle cx='12' cy='12' r='4.5' fill='%23000'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Saira+Condensed:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--page:#000;--panel:#0e0f11;--raised:#191b1f;--hover:#23262b;--text:#f3f4f5;--soft:#a9adb4;--blue:#4d9dff;--blue-soft:#14263d;--blue-text:#a5cfff;--green:#7fe6b0;--red:#ff9e97;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}h2{font-size:15px;font-weight:600}
+.soft{color:var(--soft)}.small{font-size:13px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;background:var(--raised);font-weight:500;white-space:nowrap;transition:transform 140ms var(--ease),background-color 140ms}
+.btn.main{background:var(--text);color:#0b0b0c}
+.btn:active,.skill:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.field{width:100%;min-height:44px;padding:10px 14px;border:1px solid transparent;border-radius:12px;background:var(--raised)}
+.field:focus{outline:none;border-color:var(--blue)}.field::placeholder{color:var(--soft)}
+
+#login{min-height:100%;display:grid;place-items:center;padding:24px}
+#login form{width:100%;max-width:340px;display:grid;gap:14px}
+#login h1{font-size:28px;font-weight:600;letter-spacing:-.02em}
+#login label{display:grid;gap:6px;font-size:13px;color:var(--soft)}#login .field{font-size:16px;color:var(--text)}
+.error{color:var(--red);font-size:14px}
+
+#app{height:100dvh;max-width:1480px;margin:0 auto;padding:0 20px 20px;display:grid;grid-template-rows:auto auto 1fr}
+header{display:flex;align-items:center;gap:12px;min-height:68px}
+.mark{width:26px;height:26px;border-radius:50%;background:var(--blue);display:grid;place-items:center;flex:none}
+.mark::after{content:"";width:10px;height:10px;border-radius:50%;background:#000}
+header h1{font:600 28px/1 "Saira Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+header .soft{margin-left:auto;font-variant-numeric:tabular-nums}
+#tabs{display:none}
+main{display:grid;grid-template-columns:290px minmax(0,1fr) 330px;gap:16px;min-height:0}
+.panel{background:var(--panel);border-radius:18px;padding:18px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hover) transparent}
+.group+.group{margin-top:26px}.group h2{margin-bottom:8px}
+.skill{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;margin-top:8px;border-radius:12px;background:var(--raised);text-align:left;transition:transform 140ms var(--ease),background-color 140ms}
+.skill span:first-child{flex:1;min-width:0}.skill b{display:block;font-weight:500;overflow-wrap:anywhere}
+.skill .go{color:var(--blue-text);font-weight:500;font-size:13px}
+.row{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 0;text-align:left}
+.row .t{flex:1;min-width:0;overflow-wrap:anywhere}.row .t small{display:block;color:var(--soft);font-size:13px}
+.row .state{font-size:13px;color:var(--soft)}.state.done{color:var(--green)}.state.failed{color:var(--red)}.state.running{color:var(--blue-text)}
+.tick{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--soft);flex:none;position:relative}
+.tick::after{content:"";position:absolute;inset:-10px}
+.tick:active{background:var(--blue)}
+
+#talk{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#voice{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--blue-soft)}
+#orb{width:44px;height:44px;border-radius:50%;background:var(--blue);flex:none;transform:scale(calc(.72 + var(--level,0)*.28));transition:transform 90ms linear}
+#voice p{flex:1;min-width:0}
+#chat{flex:1;min-height:0;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--hover) transparent}
+.say{max-width:min(620px,88%);padding:10px 14px;border-radius:16px;background:var(--raised);white-space:pre-wrap;overflow-wrap:anywhere}
+.say.me{align-self:flex-end;background:var(--blue-soft)}.say.assistant{align-self:flex-start}.say.bad{color:var(--red)}
+.hello{margin:auto;max-width:360px;text-align:center}.hello b{display:block;font-size:20px;font-weight:600;margin-bottom:6px}
+#send{display:flex;gap:10px;padding:14px 18px 18px;align-items:flex-end}
+#send textarea{resize:none;max-height:140px;font-size:16px;line-height:1.45}
+
+dialog{width:min(720px,calc(100vw - 32px));max-height:min(80dvh,760px);padding:0;border:0;border-radius:18px;background:var(--panel);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog .in{padding:22px;display:grid;gap:14px}dialog h2{font-size:20px;letter-spacing:-.01em;overflow-wrap:anywhere}
+dialog .body{white-space:pre-wrap;overflow-wrap:anywhere}dialog .btn{justify-self:end;position:sticky;bottom:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:11px 18px;border-radius:14px;background:var(--text);color:#0b0b0c;font-weight:500}
+@media (hover:hover) and (pointer:fine){.btn:hover,.skill:hover{background:var(--hover)}.btn.main:hover{background:#d9dbde}.row.open:hover b{color:var(--blue-text)}}
+.row b{font-weight:500}
+@media (max-width:1000px){
+  #app{padding:0 12px 12px}
+  #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px;padding:4px;border-radius:24px;background:var(--panel)}
+  #tabs button{min-height:44px;border-radius:20px;color:var(--soft);font-weight:500}
+  #tabs button[aria-pressed=true]{background:var(--text);color:#0b0b0c}
+  main{grid-template-columns:1fr}
+  main>.panel{display:none}main:not([data-show=talk])>#talk{display:none}main[data-show=talk]>#talk,main[data-show=skills]>#skillsPanel,main[data-show=library]>#library{display:flex}
+  #skillsPanel,#library{flex-direction:column}
+  header .soft{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <form>
+    <span class="mark"></span>
+    <h1>Sign in</h1>
+    <label>Email<input class="field" type="email" name="email" autocomplete="username" required></label>
+    <label>Password<input class="field" type="password" name="password" autocomplete="current-password" required></label>
+    <p class="error" id="loginError" role="alert" hidden></p>
+    <button class="btn main">Sign in</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header><span class="mark"></span><h1 id="name"></h1><span class="soft" id="clock"></span><button class="btn" id="signOut">Sign out</button></header>
+  <nav id="tabs" aria-label="Sections">
+    <button data-tab="talk" aria-pressed="true">Talk</button><button data-tab="skills" aria-pressed="false">Skills</button><button data-tab="library" aria-pressed="false">Library</button>
+  </nav>
+  <main data-show="talk">
+    <section class="panel" id="skillsPanel" aria-label="Skills">
+      <div class="group"><h2>Skills</h2><div id="skills"></div></div>
+      <div class="group"><h2>Latest results</h2><div id="runs"></div></div>
+    </section>
+    <section class="panel" id="talk" aria-label="Talk">
+      <div id="voice"><span id="orb"></span><p><b id="voiceTitle">Voice is off</b><br><span class="soft small" id="voiceLine">Press Start, then just talk.</span></p><button class="btn main" id="voiceBtn">Start</button></div>
+      <div id="chat" aria-live="polite"></div>
+      <form id="send"><textarea class="field" id="text" rows="1" placeholder="Ask or tell me something" aria-label="Your message"></textarea><button class="btn main" id="sendBtn">Send</button></form>
+    </section>
+    <section class="panel" id="library" aria-label="Library">
+      <div class="group"><h2>To do</h2><div id="tasks"></div></div>
+      <div class="group"><h2>Notes</h2><div id="notes"></div></div>
+      <div class="group"><h2>What I remember</h2><div id="memories"></div></div>
+    </section>
+  </main>
+</div>
+<dialog id="reader"><div class="in"><h2></h2><div class="body"></div><button class="btn main">Close</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<audio id="speaker" autoplay></audio>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const URL_ = PROJECT_URL.trim().replace(/\/+$/, "");
+// Builds one piece of the page. Text always goes in as text, never as code.
+function el(tag, cls, ...kids) { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter((k) => k != null)); return n; }
+let toastTimer; function toast(m) { $("toast").textContent = m; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 5000); }
+
+// ---------- signing in ----------
+let session = JSON.parse(localStorage.getItem("assistant-session") || "null");
+function keep(s) { session = s && { token: s.access_token, refresh: s.refresh_token, until: Date.now() + s.expires_in * 1000 }; session ? localStorage.setItem("assistant-session", JSON.stringify(session)) : localStorage.removeItem("assistant-session"); }
+async function auth(kind, body) {
+  const r = await fetch(`${URL_}/auth/v1/token?grant_type=${kind}`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(r.status === 400 ? "That email or password is not right." : j.msg || j.message || "Could not sign in."), { status: r.status });
+  keep(j);
+}
+let refreshing;
+async function token() {
+  if (!session) throw new Error("Please sign in again.");
+  if (Date.now() > session.until - 60000) {
+    refreshing ||= auth("refresh_token", { refresh_token: session.refresh }).finally(() => refreshing = null);
+    try { await refreshing; } catch (e) { if (e.status === 400 || e.status === 401) signOut(); throw e; }
+  }
+  return session.token;
+}
+async function brain(action, more = {}) {
+  const t = await token();
+  let r; try { r = await fetch(`${URL_}/functions/v1/brain`, { method: "POST", headers: { Authorization: `Bearer ${t}`, apikey: PUBLISHABLE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ action, ...more }) }); }
+  catch { throw new Error("I can't reach the brain. Check your internet and the PROJECT_URL line."); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) signOut();
+  if (!r.ok) throw new Error(j.error || j.message || `Error ${r.status}`);
+  return j;
+}
+function signOut() { stopVoice(); keep(null); clearTimeout(timer); $("app").hidden = true; $("login").hidden = false; }
+$("signOut").onclick = signOut;
+$("login").querySelector("form").onsubmit = async (e) => {
+  e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true; $("loginError").hidden = true;
+  try { await auth("password", { email: f.email.value.trim(), password: f.password.value }); await open_(); f.reset(); }
+  catch (x) { $("loginError").textContent = x.message; $("loginError").hidden = false; $("login").hidden = false; $("app").hidden = true; }
+  b.disabled = false;
+};
+
+// ---------- drawing the page ----------
+let state = null, waiting = null, timer = null, loading = null;
+const when = (iso) => new Date(iso).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: state.timezone });
+const day = (d) => new Date(d + "T12:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+function schedule(s) { if (!s.run_at) return s.brain === "strong" ? "Strong brain" : "Fast brain"; const d = s.run_days, all = d.length === 7, week = d.length === 5 && !d.includes("sat") && !d.includes("sun"); return `${s.run_at.slice(0, 5)}, ${all ? "every day" : week ? "weekdays" : d.join(" ")}`; }
+function read(title, body) { const d = $("reader"); d.querySelector("h2").textContent = title; d.querySelector(".body").textContent = body; d.showModal(); d.scrollTop = 0; }
+$("reader").querySelector("button").onclick = () => $("reader").close();
+function fill(id, rows, empty) { $(id).replaceChildren(...(rows.length ? rows : [el("p", "soft small", empty)])); }
+function draw() {
+  const s = state; document.title = s.name; $("name").textContent = s.name;
+  fill("skills", s.skills.map((k) => {
+    const busy = s.runs.some((r) => r.skill_name === k.name && r.status === "running");
+    const b = el("button", "skill", el("span", "", el("b", "", k.name), el("span", "soft small", schedule(k))), el("span", "go", busy ? "Working" : "Run")); b.disabled = busy;
+    b.onclick = async () => { b.disabled = true; b.lastChild.textContent = "Working"; try { await brain("run_skill", { id: k.id }); await load(); } catch (e) { toast(e.message); draw(); } }; return b;
+  }), "No skills yet. Tell me about a job you do every week.");
+  fill("runs", s.runs.map((r) => {
+    const b = el("button", "row open", el("span", "t", el("b", "", r.skill_name), el("small", "", when(r.created_at))), el("span", "state " + r.status, { running: "Working", done: "Open", failed: "Failed" }[r.status]));
+    b.disabled = r.status === "running"; b.onclick = () => read(r.skill_name, r.result || ""); return b;
+  }), "Run a skill and the result lands here.");
+  fill("tasks", s.tasks.map((t) => {
+    const c = el("button", "tick"); c.setAttribute("aria-label", "Mark as done: " + t.title); c.onclick = async () => { c.disabled = true; try { await brain("finish_task", { id: t.id }); await load(); } catch (e) { c.disabled = false; toast(e.message); } };
+    return el("div", "row", c, el("span", "t", t.title, t.due_on ? el("small", "", "Due " + day(t.due_on)) : null));
+  }), "Nothing to do. Say \u201cremind me to\u2026\u201d and it lands here.");
+  fill("notes", s.notes.map((n) => { const b = el("button", "row open", el("span", "t", el("b", "", n.title), el("small", "", { raw: "Quick note", wiki: "Tidy page", output: "Finished work" }[n.kind] + ", " + when(n.created_at)))); b.onclick = () => read(n.title, n.body); return b; }), "Say \u201cnote this down\u201d and it lands here.");
+  fill("memories", s.memories.map((m) => el("div", "row", el("span", "t", m.fact))), "Tell me about yourself and I'll keep the important parts.");
+  const chat = $("chat"), low = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80 || !chat.childElementCount;
+  const says = s.messages.map((m) => el("div", "say " + (m.role === "user" ? "me" : "assistant"), m.body));
+  if (waiting) says.push(el("div", "say me", waiting), el("div", "say assistant soft", "Thinking\u2026"));
+  if (!says.length) says.push(el("div", "hello", el("b", "", `Hello ${s.owner}.`), el("span", "soft", "Start by telling me what a normal week looks like for you.")));
+  chat.replaceChildren(...says); if (low || waiting) chat.scrollTop = chat.scrollHeight;
+}
+async function load() { loading ||= brain("state").then((s) => { state = s; if (session) draw(); }).finally(() => loading = null); return loading; }
+async function loop() { clearTimeout(timer); if (!session) return; if (!document.hidden) try { await load(); } catch {} if (session) timer = setTimeout(loop, state?.runs.some((r) => r.status === "running") ? 4000 : 30000); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && state) loop(); });
+async function open_() { await load(); $("login").hidden = true; $("app").hidden = false; draw(); loop(); }
+setInterval(() => { if (state) $("clock").textContent = new Date().toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: state.timezone }); }, 1000);
+$("tabs").onclick = (e) => { const t = e.target.dataset.tab; if (!t) return; document.querySelector("main").dataset.show = t; $("tabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === t))); if (t === "talk") $("chat").scrollTop = $("chat").scrollHeight; };
+
+// ---------- typing ----------
+async function say(text) { waiting = text; draw(); try { return (await brain("chat", { text })).answer; } finally { waiting = null; await load().catch(() => {}); draw(); } }
+$("send").onsubmit = async (e) => {
+  e.preventDefault(); const box = $("text"), text = box.value.trim(); if (!text || waiting) return;
+  box.value = ""; size(); $("sendBtn").disabled = true;
+  try { await say(text); } catch (x) { if (!box.value) box.value = text; size(); $("chat").append(el("div", "say bad", x.message)); $("chat").scrollTop = $("chat").scrollHeight; }
+  $("sendBtn").disabled = false; box.focus();
+};
+function size() { const b = $("text"); b.style.height = "auto"; b.style.height = b.scrollHeight + 2 + "px"; }
+$("text").oninput = size;
+$("text").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("send").requestSubmit(); } };
+
+// ---------- voice ----------
+let call = null, quiet;
+function show(title, line) { $("voiceTitle").textContent = title; if (line != null) $("voiceLine").textContent = line; }
+function restartQuiet() { clearTimeout(quiet); quiet = setTimeout(() => stopVoice("Switched off after 3 quiet minutes, to save money."), 180000); }
+function stopVoice(line) { clearTimeout(quiet); const c = call; call = null; if (c) { cancelAnimationFrame(c.frame); c.mic?.getTracks().forEach((t) => t.stop()); c.dc?.close(); c.pc?.close(); c.audio?.close(); } $("orb").style.setProperty("--level", 0); $("voiceBtn").textContent = "Start"; show("Voice is off", line || "Press Start, then just talk."); }
+function listenTo(c, stream) { const a = c.audio.createAnalyser(); a.fftSize = 512; c.audio.createMediaStreamSource(stream).connect(a); c.meters.push(a); }
+async function startVoice() {
+  const c = call = { meters: [] }; $("voiceBtn").textContent = "Stop"; show("Connecting", "One moment.");
+  try {
+    c.audio = new AudioContext();
+    c.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const { pass } = await brain("voice"); if (call !== c) return c.mic.getTracks().forEach((t) => t.stop());
+    c.pc = new RTCPeerConnection(); c.pc.addTrack(c.mic.getAudioTracks()[0], c.mic); listenTo(c, c.mic);
+    c.pc.ontrack = (e) => { $("speaker").srcObject = e.streams[0]; listenTo(c, e.streams[0]); };
+    c.pc.onconnectionstatechange = () => { if (call === c && c.pc.connectionState === "failed") stopVoice("The line dropped. Press Start again."); };
+    c.dc = c.pc.createDataChannel("oai-events"); c.dc.onmessage = (e) => heard(c, JSON.parse(e.data));
+    c.dc.onopen = () => { if (call === c) { show("Listening", "Just talk."); restartQuiet(); } };
+    await c.pc.setLocalDescription(await c.pc.createOffer());
+    const r = await fetch("https://api.openai.com/v1/realtime/calls", { method: "POST", headers: { Authorization: `Bearer ${pass}`, "Content-Type": "application/sdp" }, body: c.pc.localDescription.sdp });
+    if (!r.ok) throw new Error(`OpenAI did not answer (${r.status}). Check that your OpenAI account has credit.`);
+    const sdp = await r.text(); if (call !== c) return;
+    await c.pc.setRemoteDescription({ type: "answer", sdp });
+    const buf = new Uint8Array(512); (function meter() { if (call !== c) return; let m = 0; for (const a of c.meters) { a.getByteTimeDomainData(buf); for (const v of buf) m = Math.max(m, Math.abs(v - 128) / 128); } $("orb").style.setProperty("--level", Math.min(1, m * 2).toFixed(2)); c.frame = requestAnimationFrame(meter); })();
+  } catch (e) { if (call === c || !call) { c.mic?.getTracks().forEach((t) => t.stop()); stopVoice(e.name === "NotAllowedError" ? "Allow the microphone for this page, then press Start." : e.name === "NotFoundError" ? "No microphone found. Plug one in." : e.message); } }
+}
+async function heard(c, e) {
+  if (call !== c) return; const send = (o) => c.dc.readyState === "open" && c.dc.send(JSON.stringify(o));
+  if (e.type === "input_audio_buffer.speech_started") { restartQuiet(); show("Listening", ""); }
+  if (e.type === "output_audio_buffer.started") show("Speaking", "");
+  if (e.type === "output_audio_buffer.stopped") show("Listening", "Just talk.");
+  if (e.type === "error") console.warn(e.error?.message);
+  if (e.type === "response.function_call_arguments.done" && e.name === "ask_brain") {
+    let request = ""; try { request = JSON.parse(e.arguments).request; } catch {}
+    show("Thinking", request); let answer; try { answer = await say(request); } catch (x) { answer = "Something went wrong: " + x.message; }
+    if (call !== c) return; restartQuiet();
+    send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: e.call_id, output: answer } }); send({ type: "response.create" });
+  }
+}
+$("voiceBtn").onclick = () => call ? stopVoice() : startVoice();
+
+// ---------- start ----------
+if (!/^https:\/\/|^http:\/\/localhost/.test(URL_) || PUBLISHABLE_KEY.startsWith("PASTE")) {
+  $("login").hidden = false; $("login").querySelector("form").replaceChildren(el("h1", "", "Almost there"), el("p", "soft", "Open index.html on GitHub and fill in the two lines at the top: your Project URL and your publishable key."));
+} else if (session) open_().catch((e) => { $("login").hidden = false; $("app").hidden = true; if (session) { $("loginError").textContent = e.message; $("loginError").hidden = false; } });
+else $("login").hidden = false;
+</script>
+</body>
+</html>
